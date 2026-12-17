@@ -1,33 +1,20 @@
 <?php
 /**
- * Faceted Navigation plugin for Craft CMS 3.x/4.x
+ * Faceted Navigation plugin for Craft CMS
  *
- * Faceted Navigation
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2019-2022 Swish Digital
+ * @link      https://helloswish.com
+ * @copyright Copyright (c) 2019-2026 Swish Digital
  */
 
-namespace swishdigital\facetednavigation\models;
+namespace helloswish\facetednavigation\models;
 
-use swishdigital\facetednavigation\FacetedNavigation;
-
-use Craft;
 use craft\base\Model;
 
 /**
- * FacetedNavigation Settings Model
+ * Faceted Navigation settings model.
  *
- * This is a model used to define the plugin's settings.
- *
- * Models are containers for data. Just about every time information is passed
- * between services, controllers, and templates in Craft, it’s passed via a model.
- *
- * https://craftcms.com/docs/plugins/models
- *
- * @author    Swish Digital
- * @package   FacetedNavigation
- * @since     1.1.1
+ * @author Swish Digital
+ * @since 1.1.1
  */
 class Settings extends Model
 {
@@ -35,27 +22,23 @@ class Settings extends Model
     // =========================================================================
 
     /**
-     * Some field model attribute
+     * Whether users may select multiple filters per category group.
      *
-     * @var string
+     * @var bool
      */
-    public $allowMultipleFilters = false;
+    public bool $allowMultipleFilters = false;
 
     // Public Methods
     // =========================================================================
 
     /**
-     * Returns the validation rules for attributes.
-     *
-     * Validation rules are used by [[validate()]] to check if attribute values are valid.
-     * Child classes may override this method to declare different validation rules.
-     *
-     * More info: http://www.yiiframework.com/doc-2.0/guide-input-validation.html
-     *
-     * @return array
+     * @inheritdoc
      */
-    public function rules(): array
+    public function defineRules(): array
     {
-        return [];
+        $rules = parent::defineRules();
+        $rules[] = [['allowMultipleFilters'], 'boolean'];
+
+        return $rules;
     }
 }

@@ -1,23 +1,19 @@
 {# @var craft \craft\web\twig\variables\CraftVariable #}
 {#
 /**
- * Faceted Navigation plugin for Craft CMS 3.x/4.x
+ * Faceted Navigation plugin for Craft CMS
  *
- * Faceted Navigation
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2019-2022 Swish Digital
+ * @link      https://helloswish.com
+ * @copyright Copyright (c) 2019-2026 Swish Digital
  */
 #}
 
 {% import "_includes/forms" as forms %}
 
-{% do view.registerAssetBundle("swishdigital\\facetednavigation\\assetbundles\\facetednavigation\\FacetedNavigationAsset") %}
-
 {{ forms.lightswitchField({
-    label: 'Allow Multiple Filters',
-    instructions: 'When off, users will only be able to select one filter at a time, per filter group, in your facets. When on, you allow users to choose multiple filters per filter group.',
+    label: 'Allow Multiple Filters'|t('faceted-navigation'),
+    instructions: 'When off, users will only be able to select one filter at a time, per filter group, in your facets. When on, you allow users to choose multiple filters per filter group.'|t('faceted-navigation'),
     id: 'allowMultipleFilters',
     name: 'allowMultipleFilters',
-    on: settings['allowMultipleFilters']})
-}}
+    on: settings.allowMultipleFilters,
+}) }}

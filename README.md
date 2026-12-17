@@ -1,12 +1,18 @@
-# Faceted Navigation plugin for Craft CMS 3.x/4.x/5.x
+# Faceted Navigation plugin for Craft CMS 4.x / 5.x / 6.x
 
 Provides faceted navigation of entries, using categories, which allows site users to narrow the list of entries they see by applying multiple facets (think Amazon or eBay left sidebar).
 
-Adapted with permission from its original author, the incomparable Iain Urquhart (http://iain.co.nz)
+Adapted with permission from its original author, the incomparable Iain Urquhart (http://iain.co.nz).
 
 ## Requirements
 
-This plugin requires Craft CMS 3.0.0-beta.23 or later, Craft CMS 4.0.0-alpha.1 or later, or Craft CMS 5.x or later.
+- Craft CMS 4.0+, 5.0+, or 6.0+
+- PHP 8.0.2+
+- Craft 6 projects require [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html) (provided by the Craft 6 project skeleton) and Categories support enabled. Upgraded Craft 5 → 6 sites with existing categories already have the tables; on a fresh Craft 6 install, enable Categories support with:
+
+```bash
+php artisan craft:add-categories-support
+```
 
 ## Installation
 
@@ -14,27 +20,31 @@ To install the plugin, follow these instructions.
 
 ### Craft Plugin Store
 
-Locate Faceted Navigation in the plugin store and click install
+Locate **Faceted Navigation** in the Plugin Store and click **Install**.
 
 ### Manual Installation
 
 1. Open your terminal and go to your Craft project:
 
-        cd /path/to/project
+```bash
+cd /path/to/project
+```
 
-2. Then tell Composer to load the plugin:
+2. Tell Composer to load the plugin:
 
-        composer require helloswish/craft-faceted-navigation
+```bash
+composer require helloswish/craft-faceted-navigation
+```
 
-3. In the Control Panel, go to Settings → Plugins and click the “Install” button for Faceted Navigation.
+3. In the Control Panel, go to **Settings → Plugins** and click **Install** for Faceted Navigation (or run `php craft plugin/install faceted-navigation`).
 
 ### Settings
 
-Version 1.1.1 introduced a single setting in the Control Panel, which allows you to choose if users can select multiple filters per filter group. By default, users can _not_ select multiple filters per filter group.
+In **Settings → Plugins → Faceted Navigation → Settings**, the **Allow Multiple Filters** lightswitch lets you choose whether users can select multiple filters per category group. By default, users can select only one filter at a time per filter group.
 
 ## Faceted Navigation Overview
 
-This plugin provides the functionality necessary to implement faceted navigation on a site built with Craft CMS 3 or 4. To read more about faceted navigation, check out this [2010 A List Apart article](https://alistapart.com/article/design-patterns-faceted-navigation/).
+This plugin provides the functionality necessary to implement faceted navigation on a site built with Craft CMS 4, 5, or 6. To read more about faceted navigation, check out this [2010 A List Apart article](https://alistapart.com/article/design-patterns-faceted-navigation/).
 
 You can see examples of this plugin in action, and try it out, on the following sites:
 
@@ -47,8 +57,10 @@ The plugin provides the following functionality:
 - Ability to add as many categories as the user likes to filter the list of entries
 - Add and Remove links for each category to add or remove the category from the list of categories being provided to the entries query to filter on
 - A list of currently added categories, with remove links, that can be shown independently of the full categories list
-- Ability to provide either AND or OR filtering with multiple facets (only one or the other for all facets applied, not a combination of AND and OR)
- 
+- Built-in indexed `relatedTo` param generation (`navItems.relatedTo`) using raw category IDs and optional field mapping
+- Optional scoped categories (`sourceElements` / `groupSourceElements`), batched entry counts (`counts: true`) in a single `GROUP BY` SQL query, and empty-facet filtering (`hideEmpty: true`)
+- Supports both path-segment URLs (default) and query-string URLs (`mode: 'query'`)
+
 *Note: this plugin will only work with category groups that use 1 level of categories.*
 
 ## Screenshots
@@ -59,132 +71,162 @@ The plugin provides the following functionality:
 
 ## Implementing Faceted Navigation
 
-I'll be using The Lotus Collection (linked above) implmentation to demonstrate how to setup the plugin.
+### 1. Add Route (for Path-Segment Mode)
 
-### 1. Add Route
+If you are using the default path-segment URL mode (`/inventory/productType/rugs`), add this route to your `config/routes.php` file (or `config/craft/routes.php` on Craft 6):
 
-Add this route to your config/routes.php file:
+```php
+'inventory/<path:.*?>' => ['template' => 'inventory/index'],
+```
 
-`'inventory/<path:.*?>' => ['template' => 'inventory/index']`
-
-*(this example assumes the faceted navigation will be located at https://domain.com/inventory and the template that is shown for that url is located in your Craft templates folder at inventory/index)*
-
-This route will ensure that all requests that begin with *inventory* and include any number of facets in the url will be directed to the correct template. All other implementation is done in your template code.
+*(If you use `mode: 'query'`, no wildcard route is needed.)*
 
 ### 2. Setup Channel, Categories, Fields, and Entries
 
 *Note: this plugin will only work with category groups that use 1 level of categories.*
 
-Create a channel for your entries in the Craft Control Panel. For this example, we'll call it *Inventory*.
+Create a channel for your entries in the Craft Control Panel (for example, *Inventory*).
 
-Create one or more category groups in the Craft Control Panel. For The Lotus Collection, I created 3 groups. The handles are `productType`, `productOrigin`, and `textileType`.
+Create one or more category groups in the Craft Control Panel (for example, `productType`, `productOrigin`, and `textileType`).
 
 ![Category groups](resources/img/4.gif)
 
-Add your categories to each group. 
-
-Create category fields, one for each category group, and assign them to your inventory channel.
+Add your categories to each group, create category fields for each group, assign them to your channel, and relate categories to your entries.
 
 ![Category fields](resources/img/5.jpg)
-
-Add your entries, and assign all the appropriate categories to them.
-
 ![Categories assigned to an entry](resources/img/6.jpg)
 
-### Template Code
+### 3. Template Code
 
-Calling `craft.facetedNavigation.buildFacets` allows you to render your navigation sets and output current filters, as well as build a parameter for your main craft.entries call when outputting your entries.
+#### Classic Path-Segment Example
 
-**Basic Tag Set**
+```twig
+{% set navItems = craft.facetedNavigation.buildFacets(['productType', 'productOrigin', 'textileType'], {
+    fields: {
+        productType: 'productType',
+        productOrigin: 'productOrigin',
+        textileType: 'textileType',
+    },
+}) %}
 
-At or near the top of your inventory/index template, paste in the basic set tag, along with an array of your category group handles. We'll also setup the `relationParam` variable, which can be AND or OR, depending on how you want your facets to filter your entries query. Finally, we'll setup a `params` array to feed into our entries query later.
-
-```
-{% set navItems = craft.facetedNavigation.buildFacets(['productType', 'productOrigin', 'textileType']) %}
-{% set relationParam = ['and'] %}
-{% set params = {
-	section: 'inventory'
-	}
-%}
-```
-
-You should add other craft.entries parameters to the params array here, as we'll be appending to it later.
-
-**Output Category Facets**
-
-In order to apply categories as facets on your entry query, you need to first display the categories in your template. Those categories must be linked so that when clicked, they are each added to the group of categories being used to filter the entries query. When a category is currently added, a remove link can be displayed.
-
-```
+{# Output category facets #}
 {% for categoryGroup in navItems.categoryGroups %}
-	<h3>{{ categoryGroup.name }}</h5>
-	<ul>
-		{% for category in attribute(
-			navItems.categories, categoryGroup.handle
-			) %}
-			<li{% if category.active %} class="active"{% endif %}>
-				<a href="{{ url('inventory'~category.url.add) }}" class="add">{{ category.title}}</a>
-				{% if category.active %} <a href="{{ url('inventory'~category.url.remove) }}" class="remove" title="Remove this filter">Remove</a> {% endif %}
-			</li>
-		{% endfor %}
-	</ul>
+    <h3>{{ categoryGroup.name }}</h3>
+    <ul>
+        {% for category in attribute(navItems.categories, categoryGroup.handle) %}
+            <li{% if category.active %} class="active"{% endif %}>
+                <a href="{{ url('inventory' ~ category.url.add) }}" class="add">{{ category.title }}</a>
+                {% if category.active %}
+                    <a href="{{ url('inventory' ~ category.url.remove) }}" class="remove" title="Remove this filter">Remove</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
 {% endfor %}
-```
 
-A few notes about the above code:
-
-- This will loop through all category groups that you provided to the basic tag set (above). Then within each group, it loops through and displays the categories.
-- `category.active` is a boolean that is `true` if the category is currently applied.
-- `category.url.add` creates the link to add the category. Use `{{ url('inventory'~category.url.add) }}` to create the link.
-- `category.url.remove` creates the link to remove the category. Use `{{ url('inventory'~category.url.remove) }}` to create the link.
-
-**Output Currently Added Categories**
-
-You may want to show a list of currently applied facets. This is also a good place to build our `relatedTo` variable, which will become a parameter for the craft.entries query.
-
-```
+{# Output currently active categories #}
 {% if navItems.activeCategories|length %}
-	<nav>
-		<h4>Viewing items in these categories:</h4>
-		<ul>
-		{% for category in navItems.activeCategories %}
-			{% set relationParam = relationParam|merge([{ targetElement:category }]) %}
-			<li>{{ category.title }} <a href="{{ url('inventory'~category.url.remove) }}">Remove</a></li>
-		{% endfor %}
-		</ul>
-	</nav>
+    <nav>
+        <h4>Viewing items in these categories:</h4>
+        <ul>
+            {% for category in navItems.activeCategories %}
+                <li>{{ category.title }} <a href="{{ url('inventory' ~ category.url.remove) }}">Remove</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
 {% endif %}
+
+{# Run the entries query using the prebuilt indexed relatedTo param #}
+{% set inventory = craft.entries({
+    section: 'inventory',
+    relatedTo: navItems.relatedTo,
+    with: ['productType', 'productOrigin', 'textileType'],
+}).all() %}
 ```
 
-A few notes about the above code:
+#### High-Performance Scoped & Query-String Example (Counts + No N+1 Queries)
 
-- `{% if navItems.activeCategories|length %}` tests to see if there are currently added categories. If not, this entire block of code is skipped.
-- `{% set relationParam = relationParam|merge([{ targetElement:category }]) %}` adds another parameter to the `relationParam` array that we set anove in the basic tag set. For each added category, another parameter is added to that array.
-- We're again using `{{ url('inventory'~category.url.remove) }}` to create the remove link.
+Instead of running `.count()` inside your category loop (which triggers one SQL query per category), pass `sourceElements` and `counts: true`. The plugin fetches all categories in a single batched query, computes all counts in **one** `GROUP BY` query against the `relations` table, and builds an indexed `relatedTo` param:
 
-**Run the Entries Query**
+```twig
+{% set baseEntryIds = craft.entries().section('inventory').ids() %}
 
-We've now collected all the parameters we need to feed into craft.entries:
+{% set navItems = craft.facetedNavigation.buildFacets(
+    ['productType', 'productOrigin', 'textileType'],
+    {
+        mode: 'query',
+        paramKey: 'id',
+        fields: {
+            productType: 'productType',
+            productOrigin: 'productOrigin',
+            textileType: 'textileType',
+        },
+        sourceElements: baseEntryIds,
+        counts: true,
+        hideEmpty: true,
+        preserveParams: ['q', 'sort'],
+    }
+) %}
 
-```
-{% if relationParam|length > 1 %}
-    {% set params = params|merge({relatedTo: relationParam}) %}
-{% endif %}
-{% set inventory = craft.entries(params) %}
-
-{% for product in inventory.all() %}
-    ...
+{% for categoryGroup in navItems.categoryGroups %}
+    <h3>{{ categoryGroup.name }}</h3>
+    <ul>
+        {% for category in attribute(navItems.categories, categoryGroup.handle) %}
+            <li{% if category.active %} class="active"{% endif %}>
+                <a href="{{ url('inventory') ~ (category.active ? category.url.remove : category.url.add) }}">
+                    {{ category.title }} ({{ category.meta.count }})
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
 {% endfor %}
+
+{% set entries = craft.entries({
+    section: 'inventory',
+    id: baseEntryIds,
+    search: craft.app.request.getParam('q'),
+    relatedTo: navItems.relatedTo,
+    with: ['productType', 'productOrigin', 'textileType'],
+    limit: 15,
+}).all() %}
 ```
 
-A note about the above code:
+## `buildFacets(categoryHandles, options)` Reference
 
-- We're only merging the `relationParam` array into the `params` array (set at the top in the basic tag set) if there are any added categories. Otherwise the craft.entries query only gets the parameters set initially on that array, which, in this example, is the section handle  `inventory `.
+### Options
 
-**Full Code Example**
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `mode` | `'segments' \| 'query'` | `'segments'` | Read and generate path-segment URLs (`/group/slug`) or query-string URLs (`?group=slug`). |
+| `paramKey` | `'slug' \| 'id'` | `'slug'` | Use category slugs or numeric IDs in URLs and active filter matching. |
+| `fields` | `object` | `{}` | Map of `categoryGroupHandle: 'relationFieldHandle'`. Enables indexed `(fieldId, targetId)` lookups in `navItems.relatedTo`, scoped queries, and counts. |
+| `sourceElements` | `int[] \| Element \| ElementQuery \| null` | `null` | Restricts categories and counts to elements related to these source IDs (e.g. a section's `.ids()` or user-accessible entry IDs). |
+| `groupSourceElements` | `object` | `{}` | Per-group `sourceElements` override (e.g. `{ resourceRoom: currentUser }`). |
+| `counts` | `bool` | `false` | Computes entry counts for all returned categories in a single `GROUP BY` SQL query (`category.meta.count` and `navItems.counts[id]`). |
+| `hideEmpty` | `bool` | `true` if `sourceElements` is set, else `false` | Omits categories with zero matching source elements. |
+| `logic` | `'and' \| 'or'` | `'and'` | How `navItems.relatedTo` combines active category groups. |
+| `groupLogic` | `'or' \| 'and'` | `'or'` | How `navItems.relatedTo` combines multiple active categories within the same group. |
+| `preserveParams` | `string[] \| bool` | `[]` | In `mode: 'query'`, query params to carry forward in `url.add` / `url.remove` (or `true` for all non-facet params). |
+| `allowMultipleFilters` | `bool \| null` | `null` | Optional per-call override for the Control Panel **Allow Multiple Filters** setting. |
 
-Here is the full code I used on The Lotus Collection site. It includes surrounding HTML and other Craft functionality:
-[https://gist.github.com/chadcrowell/890e78f7af38e02d5ba1bcd497d1441c](https://gist.github.com/chadcrowell/890e78f7af38e02d5ba1bcd497d1441c)
+### Return Value
+
+- `navItems.activeFilters` — Active filter tokens grouped by category group handle.
+- `navItems.categoryGroups` — Category group attribute arrays keyed by handle.
+- `navItems.categories` — Facet items grouped by handle. Each item contains `title`, `active`, `url` (`add` / `remove`), `model` (`Category`), `attributes` (lazy-loaded), and `meta` (`id`, `slug`, `group`, `count`).
+- `navItems.activeCategories` — Active facet items keyed by category slug.
+- `navItems.activeCategoryIds` — Flat `int[]` of active category canonical IDs.
+- `navItems.activeCategoryIdsByGroup` — `array<string, int[]>` of active category IDs per group.
+- `navItems.relatedTo` — Prebuilt, indexed `relatedTo` param ready for `craft.entries({ relatedTo: navItems.relatedTo })`, or `null` when no filters are active.
+- `navItems.counts` — `array<int, int>` of `categoryId => count` (when `counts: true`).
+
+## Performance Tips
+
+- Pass `fields` so Craft uses the `(fieldId, targetId)` index on the `relations` table instead of scanning every relation field.
+- Use `navItems.relatedTo` instead of manually looping `navItems.activeCategories` with `{ targetElement: category }`.
+- Never run `craft.entries().relatedTo(category.model).count()` inside a category loop — pass `sourceElements` and `counts: true` instead.
+- Eager-load your category fields on the entries query (`with: ['fieldA', 'fieldB']`).
 
 ------
 
-*Brought to you by [Swish Digital](https://swishdigital.co)*
+*Brought to you by [Swish Digital](https://helloswish.com)*

@@ -1,8 +1,8 @@
 {
-    "name": "swishdigital/faceted-navigation",
-    "description": "Provides faceted navigation of entries, using categories, which allows site users to narrow the list of entries they see by applying multiple filters (think Amazon or eBay left sidebar).",
+    "name": "helloswish/craft-faceted-navigation",
+    "description": "Provides faceted navigation of entries, using categories, which allows site users to narrow the list of entries they see by applying multiple filters (think Amazon or eBay left sidebar). Compatible with Craft CMS 4, 5, and 6.",
     "type": "craft-plugin",
-    "version": "5.0.0",
+    "version": "6.0.0",
     "keywords": [
         "craft",
         "cms",
@@ -18,34 +18,56 @@
         "sidebar"
     ],
     "support": {
+        "email": "support@helloswish.com",
         "docs": "https://github.com/helloswish/craft-faceted-navigation/blob/master/README.md",
-        "issues": "https://github.com/helloswish/craft-faceted-navigation/issues"
+        "issues": "https://github.com/helloswish/craft-faceted-navigation/issues",
+        "source": "https://github.com/helloswish/craft-faceted-navigation"
     },
     "license": "MIT",
     "authors": [
         {
             "name": "Swish Digital",
-            "homepage": "https://swishdigital.co"
+            "homepage": "https://helloswish.com"
         }
     ],
     "require": {
-        "craftcms/cms": "^4.0.0-alpha.1|^5.0.x-dev|^5.0.0"
+        "php": "^8.0.2",
+        "craftcms/cms": "^4.0.0 || ^5.0.0 || ^6.0.0"
+    },
+    "suggest": {
+        "craftcms/yii2-adapter": "Required when running on Craft CMS 6 (provides legacy Categories support and Yii2 compatibility)."
+    },
+    "replace": {
+        "swishdigital/faceted-navigation": "self.version"
     },
     "autoload": {
         "psr-4": {
-          "swishdigital\\facetednavigation\\": "src/"
-        }
+            "helloswish\\facetednavigation\\": "src/"
+        },
+        "files": [
+            "src/aliases.php"
+        ]
     },
     "extra": {
         "name": "Faceted Navigation",
         "handle": "faceted-navigation",
+        "developer": "Swish Digital",
+        "developerUrl": "https://helloswish.com",
+        "documentationUrl": "https://github.com/helloswish/craft-faceted-navigation/blob/master/README.md",
         "schemaVersion": "1.0.0",
         "hasCpSettings": true,
         "hasCpSection": false,
         "changelogUrl": "https://raw.githubusercontent.com/helloswish/craft-faceted-navigation/master/CHANGELOG.md",
         "components": {
-            "navigation": "swishdigital\\facetednavigation\\services\\Navigation"
+            "navigation": "helloswish\\facetednavigation\\services\\Navigation"
         },
-        "class": "swishdigital\\facetednavigation\\FacetedNavigation"
+        "class": "helloswish\\facetednavigation\\FacetedNavigation"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "craftcms/plugin-installer": true,
+            "yiisoft/yii2-composer": true
+        }
     }
 }

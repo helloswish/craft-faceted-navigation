@@ -1,37 +1,35 @@
 <?php
 /**
- * Faceted Navigation plugin for Craft CMS 3.x/4.x
+ * Faceted Navigation plugin for Craft CMS
  *
- * Faceted Navigation
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2019-2022 Swish Digital
+ * @link      https://helloswish.com
+ * @copyright Copyright (c) 2019-2026 Swish Digital
  */
 
-namespace swishdigital\facetednavigation;
-
-use swishdigital\facetednavigation\models\Settings;
-use swishdigital\facetednavigation\services\Navigation as NavigationService;
-use swishdigital\facetednavigation\variables\FacetedNavigationVariable;
+namespace helloswish\facetednavigation;
 
 use Craft;
+use craft\base\Model;
 use craft\base\Plugin;
-use craft\services\Plugins;
-use craft\events\PluginEvent;
 use craft\web\twig\variables\CraftVariable;
-
+use helloswish\facetednavigation\models\Settings;
+use helloswish\facetednavigation\services\Navigation as NavigationService;
+use helloswish\facetednavigation\variables\FacetedNavigationVariable;
+use Twig\Error\LoaderError;
+use Twig\Error\RuntimeError;
+use Twig\Error\SyntaxError;
 use yii\base\Event;
+use yii\base\Exception;
 
 /**
- * Class FacetedNavigation
+ * Faceted Navigation plugin
  *
- * @author    Swish Digital
- * @package   FacetedNavigation
- * @since     1.0.0
+ * @property-read NavigationService $navigation
+ * @property-read Settings $settings
+ * @method Settings getSettings()
  *
- * @property  NavigationService $navigation
- * @property  Settings $settings
- * @method    Settings getSettings()
+ * @author Swish Digital
+ * @since 1.0.0
  */
 class FacetedNavigation extends Plugin
 {
@@ -41,15 +39,25 @@ class FacetedNavigation extends Plugin
     /**
      * @var FacetedNavigation
      */
-    public static $plugin;
+    public static FacetedNavigation $plugin;
 
     // Public Properties
     // =========================================================================
 
     /**
-     * @var string
+     * @inheritdoc
      */
     public string $schemaVersion = '1.0.0';
+
+    /**
+     * @inheritdoc
+     */
+    public bool $hasCpSettings = true;
+
+    /**
+     * @inheritdoc
+     */
+    public bool $hasCpSection = false;
 
     // Public Methods
     // =========================================================================
@@ -57,7 +65,19 @@ class FacetedNavigation extends Plugin
     /**
      * @inheritdoc
      */
-    public function init()
+    public static function config(): array
+    {
+        return [
+            'components' => [
+                'navigation' => NavigationService::class,
+            ],
+        ];
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function init(): void
     {
         parent::init();
         self::$plugin = $this;
@@ -65,19 +85,10 @@ class FacetedNavigation extends Plugin
         Event::on(
             CraftVariable::class,
             CraftVariable::EVENT_INIT,
-            function (Event $event) {
+            function(Event $event) {
                 /** @var CraftVariable $variable */
                 $variable = $event->sender;
                 $variable->set('facetedNavigation', FacetedNavigationVariable::class);
-            }
-        );
-
-        Event::on(
-            Plugins::class,
-            Plugins::EVENT_AFTER_INSTALL_PLUGIN,
-            function (PluginEvent $event) {
-                if ($event->plugin === $this) {
-                }
             }
         );
 
@@ -89,7 +100,6 @@ class FacetedNavigation extends Plugin
             ),
             __METHOD__
         );
-
     }
 
     // Protected Methods
@@ -98,9 +108,12 @@ class FacetedNavigation extends Plugin
     /**
      * Creates and returns the model used to store the plugin’s settings.
      *
-     * @return \craft\base\Model|null
+     * @return Model|null
+     *
+     * @author Swish Digital
+     * @since 1.1.1
      */
-    protected function createSettingsModel(): ?\craft\base\Model
+    protected function createSettingsModel(): ?Model
     {
         return new Settings();
     }
@@ -109,14 +122,21 @@ class FacetedNavigation extends Plugin
      * Returns the rendered settings HTML, which will be inserted into the content
      * block on the settings page.
      *
-     * @return string The rendered settings HTML
+     * @return string|null The rendered settings HTML
+     * @throws LoaderError
+     * @throws RuntimeError
+     * @throws SyntaxError
+     * @throws Exception
+     *
+     * @author Swish Digital
+     * @since 1.1.1
      */
     protected function settingsHtml(): ?string
     {
-        return Craft::$app->view->renderTemplate(
+        return Craft::$app->getView()->renderTemplate(
             'faceted-navigation/settings',
             [
-                'settings' => $this->getSettings()
+                'settings' => $this->getSettings(),
             ]
         );
     }

@@ -1,18 +1,19 @@
 <?php
 /**
- * Faceted Navigation plugin for Craft CMS 3.x/4.x
+ * Faceted Navigation plugin for Craft CMS
  *
- * Faceted Navigation
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2019-2022 Swish Digital
+ * @link      https://helloswish.com
+ * @copyright Copyright (c) 2019-2026 Swish Digital
  */
 
 /**
- * @author    Swish Digital
- * @package   FacetedNavigation
- * @since     1.0.0
+ * Faceted Navigation en Translation
+ *
+ * @author Swish Digital
+ * @since 1.0.0
  */
 return [
-    'Faceted Navigation plugin loaded' => 'Faceted Navigation plugin loaded',
+    '{name} plugin loaded' => '{name} plugin loaded',
+    'Allow Multiple Filters' => 'Allow Multiple Filters',
+    'When off, users will only be able to select one filter at a time, per filter group, in your facets. When on, you allow users to choose multiple filters per filter group.' => 'When off, users will only be able to select one filter at a time, per filter group, in your facets. When on, you allow users to choose multiple filters per filter group.',
 ];

@@ -1,35 +1,47 @@
 <?php
 /**
- * Faceted Navigation plugin for Craft CMS 3.x/4.x
+ * Faceted Navigation plugin for Craft CMS
  *
- * Faceted Navigation
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2019-2022 Swish Digital
+ * @link      https://helloswish.com
+ * @copyright Copyright (c) 2019-2026 Swish Digital
  */
 
-namespace swishdigital\facetednavigation\variables;
+namespace helloswish\facetednavigation\variables;
 
-use swishdigital\facetednavigation\FacetedNavigation;
-
-use Craft;
+use helloswish\facetednavigation\FacetedNavigation;
+use yii\web\HttpException;
 
 /**
- * @author    Swish Digital
- * @package   FacetedNavigation
- * @since     1.0.0
+ * Faceted Navigation Twig variable (`craft.facetedNavigation`).
+ *
+ * @author Swish Digital
+ * @since 1.0.0
  */
 class FacetedNavigationVariable
 {
     // Public Methods
-    // ==============
+    // =========================================================================
 
-    public function buildFacets($categoryHandles = array())
+    /**
+     * Builds faceted navigation data for the given category group handle(s).
+     *
+     * @param array|string $categoryHandles
+     * @param array<string, mixed> $options Optional performance & URL configuration
+     * @return array<string, mixed>
+     * @throws HttpException if no category group handles are supplied
+     *
+     * @author Swish Digital
+     * @since 1.0.0
+     */
+    public function buildFacets(array|string $categoryHandles = [], array $options = []): array
     {
-        if(empty($categoryHandles))
-        {
-            throw new HttpException('501', 'No category group handles supplied in createFacets, eg: craft.facetedNavigation.createFacets(["plants", "sun", "soil"])');
+        if (empty($categoryHandles)) {
+            throw new HttpException(
+                501,
+                'No category group handles supplied in buildFacets, e.g.: craft.facetedNavigation.buildFacets(["plants", "sun", "soil"])'
+            );
         }
-        return FacetedNavigation::$plugin->navigation->buildFacets($categoryHandles);
+
+        return FacetedNavigation::$plugin->navigation->buildFacets($categoryHandles, $options);
     }
 }
