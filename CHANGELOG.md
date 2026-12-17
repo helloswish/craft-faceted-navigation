@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 6.0.1 - 2026-12-17
+### Changed
+- Updated README overview to highlight the v6 performance rewrite and cleaned up example site list
+
 ## 6.0.0 - 2026-12-17
 ### Added
 - Craft CMS 6 compatibility (via [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html))
