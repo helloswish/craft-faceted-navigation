@@ -46,10 +46,11 @@ In **Settings → Plugins → Faceted Navigation → Settings**, the **Allow Mul
 
 This plugin provides the functionality necessary to implement faceted navigation on a site built with Craft CMS 4, 5, or 6. To read more about faceted navigation, check out this [2010 A List Apart article](https://alistapart.com/article/design-patterns-faceted-navigation/).
 
-You can see examples of this plugin in action, and try it out, on the following sites:
+**Version 6 is a complete rewrite focused on performance.** Under the hood, shared-scope category groups are loaded in a single batched query, eager `$category->attributes` reflection is replaced with a lazy attribute proxy, and facet entry counts across all groups are computed in a single `GROUP BY` SQL query instead of N+1 `.count()` loops. Combined with prebuilt, field-scoped `navItems.relatedTo` params and optional query-string mode (`mode: 'query'`), v6 dramatically reduces database queries and page load times on large, multi-facet entry listings while remaining backwards-compatible with existing templates.
+
+You can see an example of this plugin in action, and try it out, on:
 
 - [The Lotus Collection](https://ktaylor-lotus.com/inventory)
-- [Stemple Creek Ranch](https://stemplecreek.com/shop)
 
 The plugin provides the following functionality:
 
