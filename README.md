@@ -8,9 +8,10 @@ Adapted with permission from its original author, the incomparable Iain Urquhart
 
 - Craft CMS 4.0+, 5.0+, or 6.0+
 - PHP 8.0.2+
-- Craft 6 projects require [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html) (provided by the Craft 6 project skeleton) and Categories support enabled. Upgraded Craft 5 → 6 sites with existing categories already have the tables; on a fresh Craft 6 install, enable Categories support with:
+- Craft 6 projects require [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html) and Categories support enabled. Upgraded Craft 5 → 6 sites with existing categories already have both; on a fresh Craft 6 install, require the adapter and enable Categories support:
 
 ```bash
+composer require craftcms/yii2-adapter
 php artisan craft:add-categories-support
 ```
 
